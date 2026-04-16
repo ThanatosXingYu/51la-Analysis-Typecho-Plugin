@@ -106,30 +106,37 @@ class LaAnalysis_Plugin implements Typecho_Plugin_Interface
 
     public static function installSDK()
     {
-        $name = self::$tableName;
-        $pluginOption = Typecho_Widget::widget('Widget_Options')->Plugin('LaAnalysis');
-        $pluginOption = unserialize($pluginOption);
-        $maskId = $pluginOption["maskId"];
-        $type = $pluginOption["type"];
-        $autoTrack = $pluginOption["autoTrack"];
-        $hashMode = $pluginOption["hashMode"];
-        if ($autoTrack) {
-            $autoTrackCode = ",autoTrack:true";
-        } else {
-            $autoTrackCode = null;
-        }
-        if ($hashMode) {
-            $hashModeCode = ",hashMode:true";
-        } else {
-            $hashModeCode = null;
-        }
-        if ($type) {
-            echo "<script>
-            !function(p){'use strict';!function(t){var s=window,e=document,i=p,c=''.concat('https:'===e.location.protocol?'https://':'http://','sdk.51.la/js-sdk-pro.min.js'),n=e.createElement('script'),r=e.getElementsByTagName('script')[0];n.type='text/javascript',n.setAttribute('charset','UTF-8'),n.async=!0,n.src=c,n.id='LA_COLLECT',i.d=n;var o=function(){s.LA.ids.push(i)};s.LA?s.LA.ids&&o():(s.LA=p,s.LA.ids=[],o()),r.parentNode.insertBefore(n,r)}()}({id:'$maskId',ck:'$maskId'$autoTrackCode$hashModeCode});
-            </script>";
-        } else {
-            echo "<script charset='UTF-8' id='LA_COLLECT' src='//sdk.51.la/js-sdk-pro.min.js'></script>
-                <script>LA.init({id: '$maskId',ck: '$maskId'$autoTrackCode$hashModeCode})</script>";
-        }
+    $name = self::$tableName;
+    $pluginOption = Typecho_Widget::widget('Widget_Options')->Plugin('LaAnalysis');
+    // 修复1：容错处理，防止返回false无法反序列化
+    $pluginOption = $pluginOption ? unserialize($pluginOption) : [];
+    // 修复2：强制转为数组，避免非数组类型报错
+    if (!is_array($pluginOption)) {
+        $pluginOption = [];
+    }
+    // 修复3：使用空合并运算符，键不存在时赋予默认值（核心修复报错行）
+    $maskId = $pluginOption["maskId"] ?? '';
+    $type = $pluginOption["type"] ?? '0';
+    $autoTrack = $pluginOption["autoTrack"] ?? '0';
+    $hashMode = $pluginOption["hashMode"] ?? '0';
+
+    if ($autoTrack) {
+        $autoTrackCode = ",autoTrack:true";
+    } else {
+        $autoTrackCode = null;
+    }
+    if ($hashMode) {
+        $hashModeCode = ",hashMode:true";
+    } else {
+        $hashModeCode = null;
+    }
+    if ($type) {
+        echo "<script>
+        !function(p){'use strict';!function(t){var s=window,e=document,i=p,c=''.concat('https:'===e.location.protocol?'https://':'http://','sdk.51.la/js-sdk-pro.min.js'),n=e.createElement('script'),r=e.getElementsByTagName('script')[0];n.type='text/javascript',n.setAttribute('charset','UTF-8'),n.async=!0,n.src=c,n.id='LA_COLLECT',i.d=n;var o=function(){s.LA.ids.push(i)};s.LA?s.LA.ids&&o():(s.LA=p,s.LA.ids=[],o()),r.parentNode.insertBefore(n,r)}()}({id:'$maskId',ck:'$maskId'$autoTrackCode$hashModeCode});
+        </script>";
+    } else {
+        echo "<script charset='UTF-8' id='LA_COLLECT' src='//sdk.51.la/js-sdk-pro.min.js'></script>
+            <script>LA.init({id: '$maskId',ck: '$maskId'$autoTrackCode$hashModeCode})</script>";
+    }
     }
 }
